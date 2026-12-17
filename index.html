@@ -96,7 +96,7 @@ function addNames(raw){let added=0;raw.split(/[\n,;]+/).map(s=>s.trim()).filter(
 $('addBtn').onclick=()=>{if(addNames($('newName').value))$('newName').value='';$('newName').focus();};
 $('newName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click();});
 $('importBtn').onclick=()=>{const a=addNames($('paste').value);if(a)$('paste').value='';};
-$('demoBtn').onclick=()=>addNames('Emma\nLucas\nLéa\nHugo\nChloé\nLouis\nJade\nGabriel');
+$('demoBtn').onclick=()=>addNames('Emma\nNoah\nLéa\nHugo\nChloé\nJade\nMia\nEthan');
 $('spinner').addEventListener('input',render);
 $('resetDrawnBtn').onclick=()=>{drawn=[];history=[];$('result').textContent='Tout le monde est de retour sur la roue !';save();render();};
 $('clearBtn').onclick=()=>{if(confirm('Effacer toute la liste des élèves ?')){names=[];drawn=[];history=[];$('spinner').value='';$('result').textContent='Prêt pour le tirage ?';save();render();}};
@@ -127,6 +127,23 @@ const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
 function resizeSnow(){sc.width=innerWidth;sc.height=innerHeight;flakes=Array.from({length:130},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:1+Math.random()*3,s:.4+Math.random()*1.2,o:.35+Math.random()*.65}));}
 addEventListener('resize',resizeSnow);resizeSnow();
 (function snowLoop(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='white';flakes.forEach(f=>{sx.globalAlpha=f.o;sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill();f.y+=f.s;f.x+=Math.sin(f.y/40)*.35;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width;}});sx.globalAlpha=1;requestAnimationFrame(snowLoop);})();
+// Liste passée dans le lien, après le # : elle n'est jamais envoyée au serveur
+// et ne figure pas dans le code public. Exemple : #prenoms=Emma,Noah,Lea
+function loadNamesFromLink(){
+ const m=location.hash.match(/[#&]prenoms=([^&]*)/);
+ if(!m)return false;
+ let list;
+ try{list=m[1].split(',').map(s=>decodeURIComponent(s).trim()).filter(Boolean);}
+ catch(e){return false;}
+ if(!list.length)return false;
+ const same=names.length===list.length&&names.every((n,i)=>norm(n)===norm(list[i]));
+ if(!same){names=list;drawn=[];history=[];}
+ save();
+ $('result').textContent=list.length+' prénoms chargés, prêts pour le tirage ! 🎄';
+ return true;
+}
+addEventListener('hashchange',()=>{if(loadNamesFromLink())render();});
+loadNamesFromLink();
 render();
 </script>
 </body>
