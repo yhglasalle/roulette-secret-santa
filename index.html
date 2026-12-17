@@ -1,5 +1,128 @@
 <!doctype html>
 <html lang="fr">
-<head><meta charset="utf-8"><title>roulette-secret-santa</title></head>
-<body></body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Roulette Secret Santa 🎄</title>
+<meta name="description" content="Roulette de Noël pour tirer au sort un Secret Santa, sans se piocher soi-même.">
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#1d5c3a,#0b2e1f 55%,#061a12);color:#fff8ec}
+body{overflow-x:hidden}.snow{position:fixed;inset:0;pointer-events:none;z-index:1}.wrap{position:relative;z-index:2;max-width:1180px;margin:auto;padding:20px}
+header{text-align:center;padding:8px 0 4px}h1{margin:0;font-size:clamp(2rem,6vw,4rem);letter-spacing:.02em;text-shadow:0 4px 24px #0008}.sub{opacity:.92;font-size:clamp(1rem,2.5vw,1.25rem)}
+.lights{display:flex;justify-content:center;gap:10px;margin:14px 0}.lights i{width:13px;height:13px;border-radius:50%;box-shadow:0 0 16px currentColor;animation:blink 1.2s infinite alternate}.lights i:nth-child(4n+1){background:#ff4757;color:#ff4757}.lights i:nth-child(4n+2){background:#ffd166;color:#ffd166;animation-delay:.3s}.lights i:nth-child(4n+3){background:#2ed573;color:#2ed573;animation-delay:.6s}.lights i:nth-child(4n){background:#54a0ff;color:#54a0ff;animation-delay:.9s}@keyframes blink{from{opacity:.45;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
+.grid{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(300px,.85fr);gap:20px;align-items:start}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:#fff8ec;color:#263238;border:4px solid #c62828;border-radius:26px;padding:20px;box-shadow:0 18px 50px #0007}.card h2{margin:0 0 12px;color:#8e1414}
+.wheelbox{text-align:center;position:relative}.pointer{font-size:46px;line-height:1;filter:drop-shadow(0 4px 4px #0006);margin-bottom:-12px;position:relative;z-index:3}
+canvas#wheel{width:min(88vw,560px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 12px #8e1414,0 0 0 18px #ffd166,0 24px 60px #0009;background:#fff}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:14px 20px;cursor:pointer;min-height:52px}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
+.spin{background:linear-gradient(#e53935,#b71c1c);color:white;font-size:1.35rem;padding:16px 34px;box-shadow:0 10px 24px #b71c1c66;margin-top:18px}
+.secondary{background:#14532d;color:white}.ghost{background:#eee2c8;color:#5d4037}.danger{background:#fff;color:#b71c1c;border:2px solid #ef9a9a}
+label{font-weight:800;display:block;margin:14px 0 6px}input,textarea,select{width:100%;font:inherit;padding:13px 14px;border:2px solid #d7c7a5;border-radius:14px;background:white;color:#263238}textarea{min-height:110px;resize:vertical}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row button{flex:1}.hint{font-size:.95rem;color:#5d4037}.result{min-height:86px;text-align:center;font-size:clamp(1.5rem,5vw,2.6rem);font-weight:900;color:#8e1414;margin-top:14px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:999px;padding:7px 10px;font-weight:700}.chip button{padding:2px 7px;min-height:0;background:transparent;color:#b71c1c}
+.history{margin:0;padding-left:22px}.history li{margin:7px 0}.empty{opacity:.7}.check{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:14px}.check input{width:24px;height:24px}
+footer{text-align:center;opacity:.85;padding:18px}.confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.flake{position:absolute;top:-40px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<canvas class="snow" id="snow"></canvas><div class="confetti" id="confetti"></div>
+<main class="wrap">
+<header><h1>🎄 Roulette Secret Santa 🎅</h1><div class="lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<p class="sub">Tourne la roue, découvre à qui offrir ton cadeau… sans jamais te piocher toi-même !</p></header>
+<div class="grid">
+<section class="card wheelbox" aria-label="Roue">
+<div class="pointer">▼</div><canvas id="wheel" width="700" height="700"></canvas>
+<div><button class="spin" id="spinBtn">🎡 Tourner la roue !</button></div>
+<div class="result" id="result" aria-live="polite">Prêt pour le tirage ?</div>
+<p class="hint" id="status"></p>
+</section>
+<section class="card">
+<h2>🎁 Préparer le tirage</h2>
+<label for="spinner">Prénom de la personne qui tourne la roue</label>
+<input id="spinner" list="namesList" placeholder="Exemple : Emma" autocomplete="off"><datalist id="namesList"></datalist>
+<p class="hint">Cette personne est automatiquement exclue de la roue pour ce tour.</p>
+<label for="newName">Ajouter un prénom</label>
+<div class="row" style="margin-top:0"><input id="newName" placeholder="Prénom de l'élève" style="flex:2"><button class="secondary" id="addBtn" style="flex:1">➕ Ajouter</button></div>
+<label for="paste">Ou coller toute la liste de la classe</label>
+<textarea id="paste" placeholder="Un prénom par ligne, ou séparés par des virgules"></textarea>
+<div class="row"><button class="secondary" id="importBtn">📋 Ajouter la liste</button><button class="ghost" id="demoBtn">Exemple</button></div>
+<label class="check"><input type="checkbox" id="removeDrawn" checked> Retirer la personne tirée pour les tours suivants</label>
+<h2 style="margin-top:22px">👥 Élèves (<span id="count">0</span>)</h2>
+<div class="chips" id="chips"></div>
+<div class="row"><button class="ghost" id="resetDrawnBtn">↩️ Remettre tout le monde</button><button class="danger" id="clearBtn">🗑️ Effacer la liste</button></div>
+<h2 style="margin-top:22px">📜 Tirages</h2>
+<ol class="history" id="history"></ol>
+<p class="hint">La liste est sauvegardée sur cet appareil. Aucun compte, rien n'est envoyé sur Internet.</p>
+</section>
+</div>
+<footer>🎄 Joyeux Noël et bon Secret Santa ! 🎁</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const colors=['#c62828','#14532d','#f9a825','#8e1414','#2e7d32','#d84315','#6a1b9a','#00838f'];
+let names=JSON.parse(localStorage.getItem('secretSantaNames')||'[]');
+let drawn=JSON.parse(localStorage.getItem('secretSantaDrawn')||'[]');
+let history=JSON.parse(localStorage.getItem('secretSantaHistory')||'[]');
+let angle=0,spinning=false;
+const norm=s=>s.trim().toLocaleLowerCase('fr-FR');
+function save(){localStorage.setItem('secretSantaNames',JSON.stringify(names));localStorage.setItem('secretSantaDrawn',JSON.stringify(drawn));localStorage.setItem('secretSantaHistory',JSON.stringify(history));}
+function eligible(){const sp=norm($('spinner').value);return names.filter(n=>norm(n)!==sp&&!drawn.some(d=>norm(d)===norm(n)));}
+function drawWheel(){
+ const c=$('wheel'),x=c.getContext('2d'),list=eligible(),cx=350,cy=350,r=335;x.clearRect(0,0,700,700);
+ if(!list.length){x.beginPath();x.arc(cx,cy,r,0,7);x.fillStyle='#fff3e0';x.fill();x.fillStyle='#8e1414';x.font='bold 34px system-ui';x.textAlign='center';x.fillText('Ajoute des prénoms',cx,cy-10);x.font='28px system-ui';x.fillText('pour remplir la roue 🎄',cx,cy+35);return;}
+ const step=Math.PI*2/list.length;
+ list.forEach((name,i)=>{const a=angle+i*step;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,a,a+step);x.closePath();x.fillStyle=colors[i%colors.length];x.fill();x.strokeStyle='#fff8ec';x.lineWidth=4;x.stroke();
+ x.save();x.translate(cx,cy);x.rotate(a+step/2);x.textAlign='right';x.fillStyle='white';x.font='bold '+(list.length>18?24:list.length>12?30:38)+'px system-ui';x.shadowColor='#000a';x.shadowBlur=4;x.fillText(name,r-24,12);x.restore();});
+ x.beginPath();x.arc(cx,cy,72,0,7);x.fillStyle='#fff8ec';x.fill();x.lineWidth=8;x.strokeStyle='#c62828';x.stroke();x.font='58px system-ui';x.textAlign='center';x.fillText('🎅',cx,cy+20);
+}
+function render(){
+ $('count').textContent=names.length;
+ $('chips').innerHTML=names.length?names.map((n,i)=>'<span class="chip">'+escapeHtml(n)+(drawn.some(d=>norm(d)===norm(n))?' ✓':'')+' <button aria-label="Supprimer '+escapeHtml(n)+'" data-del="'+i+'">×</button></span>').join(''):'<span class="empty">Aucun prénom pour le moment.</span>';
+ $('namesList').innerHTML=names.map(n=>'<option value="'+escapeHtml(n)+'">').join('');
+ $('history').innerHTML=history.length?history.map(h=>'<li><b>'+escapeHtml(h.from)+'</b> offre à <b>'+escapeHtml(h.to)+'</b></li>').join(''):'<li class="empty">Aucun tirage pour le moment.</li>';
+ const list=eligible(),sp=$('spinner').value.trim();
+ $('status').textContent=!names.length?'Ajoute les prénoms des élèves pour commencer.':!sp?'Écris le prénom de la personne qui tourne la roue.':list.length?list.length+' personne(s) sur la roue, '+sp+' est exclu(e) de ce tour.':'Il ne reste personne à tirer pour ce tour.';
+ $('spinBtn').disabled=spinning||!sp||!list.length;
+ document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const n=names[+b.dataset.del];names.splice(+b.dataset.del,1);drawn=drawn.filter(d=>norm(d)!==norm(n));save();render();});
+ drawWheel();
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
+function addNames(raw){let added=0;raw.split(/[\n,;]+/).map(s=>s.trim()).filter(Boolean).forEach(n=>{if(!names.some(x=>norm(x)===norm(n))){names.push(n);added++;}});save();render();return added;}
+$('addBtn').onclick=()=>{if(addNames($('newName').value))$('newName').value='';$('newName').focus();};
+$('newName').addEventListener('keydown',e=>{if(e.key==='Enter')$('addBtn').click();});
+$('importBtn').onclick=()=>{const a=addNames($('paste').value);if(a)$('paste').value='';};
+$('demoBtn').onclick=()=>addNames('Emma\nLucas\nLéa\nHugo\nChloé\nLouis\nJade\nGabriel');
+$('spinner').addEventListener('input',render);
+$('resetDrawnBtn').onclick=()=>{drawn=[];history=[];$('result').textContent='Tout le monde est de retour sur la roue !';save();render();};
+$('clearBtn').onclick=()=>{if(confirm('Effacer toute la liste des élèves ?')){names=[];drawn=[];history=[];$('spinner').value='';$('result').textContent='Prêt pour le tirage ?';save();render();}};
+function snowConfetti(){const box=$('confetti');for(let i=0;i<90;i++){const f=document.createElement('div');f.className='flake';f.textContent=['❄️','🎄','⭐','🎁'][i%4];f.style.left=Math.random()*100+'vw';f.style.fontSize=(16+Math.random()*28)+'px';f.style.animationDuration=(2.2+Math.random()*2.5)+'s';box.appendChild(f);setTimeout(()=>f.remove(),5200);}}
+$('spinBtn').onclick=()=>{
+ const list=eligible(),sp=$('spinner').value.trim();if(spinning||!list.length||!sp)return;
+ spinning=true;render();$('result').textContent='La roue tourne… 🎡';
+ const winnerIndex=Math.floor(Math.random()*list.length),step=Math.PI*2/list.length;
+ // Pointer at top (-90deg). Put winner segment centre under pointer.
+ const targetCentre=-Math.PI/2;
+ let finalAngle=targetCentre-(winnerIndex*step+step/2);
+ const turns=Math.PI*2*(6+Math.random()*3);
+ const startAngle=angle;
+ let delta=((finalAngle-startAngle)%(Math.PI*2)+Math.PI*2)%(Math.PI*2)+turns;
+ const start=performance.now(),duration=5200;
+ function frame(now){const t=Math.min(1,(now-start)/duration),ease=1-Math.pow(1-t,4);angle=startAngle+delta*ease;drawWheel();
+  if(t<1)requestAnimationFrame(frame);else{spinning=false;const winner=list[winnerIndex];
+   $('result').innerHTML='🎁 '+escapeHtml(sp)+' offre à<br>'+escapeHtml(winner)+' ! 🎄';
+   history.push({from:sp,to:winner});
+   if($('removeDrawn').checked&&!drawn.some(d=>norm(d)===norm(winner)))drawn.push(winner);
+   save();snowConfetti();render();
+   // Keep winner visible in result after render; wheel now excludes drawn winner if option checked.
+  }}
+ requestAnimationFrame(frame);
+};
+// Falling snow background
+const sc=$('snow'),sx=sc.getContext('2d');let flakes=[];
+function resizeSnow(){sc.width=innerWidth;sc.height=innerHeight;flakes=Array.from({length:130},()=>({x:Math.random()*sc.width,y:Math.random()*sc.height,r:1+Math.random()*3,s:.4+Math.random()*1.2,o:.35+Math.random()*.65}));}
+addEventListener('resize',resizeSnow);resizeSnow();
+(function snowLoop(){sx.clearRect(0,0,sc.width,sc.height);sx.fillStyle='white';flakes.forEach(f=>{sx.globalAlpha=f.o;sx.beginPath();sx.arc(f.x,f.y,f.r,0,7);sx.fill();f.y+=f.s;f.x+=Math.sin(f.y/40)*.35;if(f.y>sc.height){f.y=-5;f.x=Math.random()*sc.width;}});sx.globalAlpha=1;requestAnimationFrame(snowLoop);})();
+render();
+</script>
+</body>
 </html>
