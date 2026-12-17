@@ -6,22 +6,27 @@
 <title>Roulette Secret Santa 🎄</title>
 <meta name="description" content="Roulette de Noël pour tirer au sort un Secret Santa, sans se piocher soi-même.">
 <style>
-*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#1d5c3a,#0b2e1f 55%,#061a12);color:#fff8ec}
-body{overflow-x:hidden}.snow{position:fixed;inset:0;pointer-events:none;z-index:1}.wrap{position:relative;z-index:2;max-width:1180px;margin:auto;padding:20px}
-header{text-align:center;padding:8px 0 4px}h1{margin:0;font-size:clamp(2rem,6vw,4rem);letter-spacing:.02em;text-shadow:0 4px 24px #0008}.sub{opacity:.92;font-size:clamp(1rem,2.5vw,1.25rem)}
-.lights{display:flex;justify-content:center;gap:10px;margin:14px 0}.lights i{width:13px;height:13px;border-radius:50%;box-shadow:0 0 16px currentColor;animation:blink 1.2s infinite alternate}.lights i:nth-child(4n+1){background:#ff4757;color:#ff4757}.lights i:nth-child(4n+2){background:#ffd166;color:#ffd166;animation-delay:.3s}.lights i:nth-child(4n+3){background:#2ed573;color:#2ed573;animation-delay:.6s}.lights i:nth-child(4n){background:#54a0ff;color:#54a0ff;animation-delay:.9s}@keyframes blink{from{opacity:.45;transform:scale(.85)}to{opacity:1;transform:scale(1.15)}}
-.grid{display:grid;grid-template-columns:minmax(320px,1.15fr) minmax(300px,.85fr);gap:20px;align-items:start}@media(max-width:860px){.grid{grid-template-columns:1fr}}
-.card{background:#fff8ec;color:#263238;border:4px solid #c62828;border-radius:26px;padding:20px;box-shadow:0 18px 50px #0007}.card h2{margin:0 0 12px;color:#8e1414}
-.wheelbox{text-align:center;position:relative}.pointer{font-size:46px;line-height:1;filter:drop-shadow(0 4px 4px #0006);margin-bottom:-12px;position:relative;z-index:3}
-canvas#wheel{width:min(88vw,560px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 12px #8e1414,0 0 0 18px #ffd166,0 24px 60px #0009;background:#fff}
-button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:14px 20px;cursor:pointer;min-height:52px}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
-.spin{background:linear-gradient(#e53935,#b71c1c);color:white;font-size:1.35rem;padding:16px 34px;box-shadow:0 10px 24px #b71c1c66;margin-top:18px}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 700px at 50% -10%,#1d5c3a,#0b2e1f 55%,#061a12);color:#fff8ec}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:1}.wrap{position:relative;z-index:2;height:100dvh;max-width:1400px;margin:auto;padding:10px 16px;display:flex;flex-direction:column}
+header{text-align:center;flex:0 0 auto}h1{margin:0;font-size:clamp(1.6rem,4.5vh,2.8rem);text-shadow:0 4px 24px #0008}.sub{margin:2px 0 0;opacity:.92;font-size:clamp(.9rem,2vh,1.1rem)}
+.lights{display:flex;justify-content:center;gap:8px;margin:6px 0}.lights i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 14px currentColor;animation:blink 1.2s infinite alternate}.lights i:nth-child(4n+1){background:#ff4757;color:#ff4757}.lights i:nth-child(4n+2){background:#ffd166;color:#ffd166;animation-delay:.3s}.lights i:nth-child(4n+3){background:#2ed573;color:#2ed573;animation-delay:.6s}.lights i:nth-child(4n){background:#54a0ff;color:#54a0ff;animation-delay:.9s}@keyframes blink{from{opacity:.45}to{opacity:1}}
+.grid{flex:1;min-height:0;display:grid;grid-template-columns:minmax(340px,1.1fr) minmax(320px,.9fr);gap:16px}
+.card{background:#fff8ec;color:#263238;border:4px solid #c62828;border-radius:24px;padding:14px 18px;box-shadow:0 18px 50px #0007;min-height:0;overflow:hidden}
+.card h2{margin:0 0 8px;color:#8e1414;font-size:1.25rem}
+.wheelbox{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pointer{font-size:34px;line-height:1;margin-bottom:-8px;position:relative;z-index:3}
+canvas#wheel{width:min(52vh,42vw,560px);height:auto;aspect-ratio:1;border-radius:50%;box-shadow:0 0 0 10px #8e1414,0 0 0 15px #ffd166,0 24px 60px #0009;background:#fff}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;min-height:44px}button:active{transform:scale(.98)}button:disabled{opacity:.45;cursor:not-allowed}
+.spin{background:linear-gradient(#e53935,#b71c1c);color:white;font-size:1.25rem;padding:12px 30px;box-shadow:0 10px 24px #b71c1c66;margin-top:12px}
 .secondary{background:#14532d;color:white}.ghost{background:#eee2c8;color:#5d4037}.danger{background:#fff;color:#b71c1c;border:2px solid #ef9a9a}
-label{font-weight:800;display:block;margin:14px 0 6px}input,textarea,select{width:100%;font:inherit;padding:13px 14px;border:2px solid #d7c7a5;border-radius:14px;background:white;color:#263238}textarea{min-height:110px;resize:vertical}
-.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row button{flex:1}.hint{font-size:.95rem;color:#5d4037}.result{min-height:86px;text-align:center;font-size:clamp(1.5rem,5vw,2.6rem);font-weight:900;color:#8e1414;margin-top:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.chip{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:999px;padding:7px 10px;font-weight:700}.chip button{padding:2px 7px;min-height:0;background:transparent;color:#b71c1c}
-.history{margin:0;padding-left:22px}.history li{margin:7px 0}.empty{opacity:.7}.check{display:flex;gap:10px;align-items:center;font-weight:700;margin-top:14px}.check input{width:24px;height:24px}
-footer{text-align:center;opacity:.85;padding:18px}.confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.flake{position:absolute;top:-40px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.panel{display:flex;flex-direction:column;overflow:hidden}
+label{font-weight:800;display:block;margin:8px 0 4px;font-size:.95rem}input,textarea{width:100%;font:inherit;padding:9px 12px;border:2px solid #d7c7a5;border-radius:12px;background:white;color:#263238}textarea{height:52px;resize:none}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.row button{flex:1}.hint{font-size:.85rem;color:#5d4037;margin:4px 0}
+.result{min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:clamp(1.3rem,3.5vh,2.2rem);font-weight:900;color:#8e1414;margin-top:8px;line-height:1.15}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;max-height:18vh;overflow:auto}.chip{background:#e8f5e9;border:2px solid #a5d6a7;border-radius:999px;padding:4px 8px;font-weight:700;font-size:.9rem}.chip button{padding:0 5px;min-height:0;background:transparent;color:#b71c1c}
+.history{margin:0;padding-left:20px;max-height:14vh;overflow:auto;font-size:.92rem}.history li{margin:3px 0}.empty{opacity:.7}.check{display:flex;gap:8px;align-items:center;font-weight:700;margin-top:8px;font-size:.92rem}.check input{width:20px;height:20px}
+footer{flex:0 0 auto;text-align:center;opacity:.85;padding:6px;font-size:.9rem}.confetti{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.flake{position:absolute;top:-40px;animation:fall linear forwards}@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media(max-width:860px){.grid{grid-template-columns:1fr 1fr;gap:10px}.wrap{padding:8px}canvas#wheel{width:min(46vh,44vw)}h1{font-size:1.5rem}.sub{display:none}}
 </style>
 </head>
 <body>
@@ -36,7 +41,7 @@ footer{text-align:center;opacity:.85;padding:18px}.confetti{position:fixed;inset
 <div class="result" id="result" aria-live="polite">Prêt pour le tirage ?</div>
 <p class="hint" id="status"></p>
 </section>
-<section class="card">
+<section class="card panel">
 <h2>🎁 Préparer le tirage</h2>
 <label for="spinner">Prénom de la personne qui tourne la roue</label>
 <input id="spinner" list="namesList" placeholder="Exemple : Emma" autocomplete="off"><datalist id="namesList"></datalist>
@@ -47,10 +52,10 @@ footer{text-align:center;opacity:.85;padding:18px}.confetti{position:fixed;inset
 <textarea id="paste" placeholder="Un prénom par ligne, ou séparés par des virgules"></textarea>
 <div class="row"><button class="secondary" id="importBtn">📋 Ajouter la liste</button><button class="ghost" id="demoBtn">Exemple</button></div>
 <label class="check"><input type="checkbox" id="removeDrawn" checked> Retirer la personne tirée pour les tours suivants</label>
-<h2 style="margin-top:22px">👥 Élèves (<span id="count">0</span>)</h2>
+<h2 style="margin-top:10px">👥 Élèves (<span id="count">0</span>)</h2>
 <div class="chips" id="chips"></div>
 <div class="row"><button class="ghost" id="resetDrawnBtn">↩️ Remettre tout le monde</button><button class="danger" id="clearBtn">🗑️ Effacer la liste</button></div>
-<h2 style="margin-top:22px">📜 Tirages</h2>
+<h2 style="margin-top:10px">📜 Tirages</h2>
 <ol class="history" id="history"></ol>
 <p class="hint">La liste est sauvegardée sur cet appareil. Aucun compte, rien n'est envoyé sur Internet.</p>
 </section>
